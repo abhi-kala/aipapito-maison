@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+coverage
+playwright-report
+test-results
+
+# macOS Finder metadata (this volume is exFAT/HFS+)
+._*
+.DS_Store

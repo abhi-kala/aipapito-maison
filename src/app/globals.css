@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+}
+
+html, body {
+  background: #0b0b0d;
+  color: #e6e6e8;
+  font-feature-settings: "ss01", "ss02", "cv11";
+}
+
+body {
+  min-height: 100vh;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+}
+
+input[type="text"], input[type="email"], input[type="password"], textarea {
+  background-color: #1f1f23;
+  color: #e6e6e8;
+  border: 1px solid #3a3a40;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid #b08948;
+  outline-offset: 1px;
+}

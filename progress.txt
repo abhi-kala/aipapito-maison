@@ -1,0 +1,20 @@
+2026-05-12 — Initial scaffold written by Claude per spec at
+/Users/abhikala/.claude/plans/cached-percolating-anchor.md
+Phase 0 (skills) done. Phase 1 (tenant-sdk-next) done. Phase 2 (tenant scaffold,
+schema, hidden prompts, server actions, components, pages, local-fs wrappers)
+done. Phase 3 (real provider calls, OAuth wiring, local mirror integration,
+deploy) is the Ralph loop in prd.json.
+
+2026-05-12 — Phase 3 partial: US-001 + US-008 closed.
+- pnpm install + typecheck + lint + prompt-check all green
+- Fixes: setAll cookie typing in both supabase server helpers; 6 Server Actions
+  switched to z.input so defaulted fields are optional for callers;
+  .eslintrc.json added; campaigns select gained created_at; images select
+  gained generation_id
+- syncCampaign() in src/lib/local-fs/sync.ts; CampaignWorkspace auto-syncs on
+  mount + on any artifact change; manual "Sync to folder" button + status banner
+
+Awaiting: Supabase URL + anon key + service role key in .env.local, then
+`pnpm dlx supabase db push` to apply 0001_initial.sql. The platform side
+already has is-member, admin-list-members, admin-upsert-member edge functions
+and 001_create_members.sql migration; this tenant slots in beside them.

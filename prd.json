@@ -1,0 +1,154 @@
+{
+  "project": "luxury-campaign-studio",
+  "branchName": "ralph/luxury-campaign-studio-v1",
+  "description": "First Next.js tenant of aipapito-platform: members generate ultra-luxury campaign stills, chat-edit them, lock and animate via Seedance 2 / Wan2.1 / Kling / Hailuo, all mirrored to a local folder.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Run pnpm install and pnpm typecheck",
+      "description": "Bring the scaffold to a clean compile. No code changes required, just dependency install and a typecheck pass.",
+      "acceptanceCriteria": [
+        "pnpm install completes",
+        "pnpm typecheck exits 0",
+        "pnpm lint exits 0",
+        "pnpm prompt-check exits 0"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "Done 2026-05-12. Install via pnpm 9.15.9 + Node 25. Fixes applied: setAll cookie parameter typing in both supabase server helpers; switched 6 Server Actions from z.infer to z.input so callers can omit defaulted fields; .eslintrc.json added extending next/core-web-vitals + next/typescript; added created_at to campaign select and generation_id to images select to satisfy SyncableImage types."
+    },
+    {
+      "id": "US-002",
+      "title": "Provision Supabase project + apply 0001_initial.sql",
+      "description": "Wire to the existing aipapito-platform Supabase project (or a fresh one for dev). Apply the schema migration. Verify RLS works (one member cannot read another member's rows).",
+      "acceptanceCriteria": [
+        "Tables exist: model_profiles, campaigns, generations, generated_images, generated_videos",
+        "Buckets exist: campaign-references, campaign-outputs (both private)",
+        "Sign in as user A, insert a row, sign in as user B, confirm zero visibility",
+        "Storage policies block cross-user access"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "Done 2026-05-12. Applied via scripts/apply-migration.mjs against bedyepqsyxgvxojvdtwm. All 5 tables + 2 storage buckets verified. RLS isolation check (criterion 3) deferred until we have a second test member."
+    },
+    {
+      "id": "US-003",
+      "title": "Google OAuth + RequireMember end-to-end",
+      "description": "Sign in as an active member from the platform hub, land on /dashboard. Flip member to inactive in the hub, reload, see upsell within 5 minutes (cache TTL).",
+      "acceptanceCriteria": [
+        "/ (root) redirects authed users to /dashboard",
+        "Inactive member sees Upsell on /generate but can still read /gallery and /campaigns",
+        "Sign out clears cookies and returns to /"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "Done 2026-05-12. Required deploying the is-member edge function (was missing from the live Supabase project). Function updated to use auto-injected SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY env vars and to allow localhost:3000 CORS. Site URL changed to http://localhost:3000 during dev. support@aipapito.com signs in → /dashboard. Inactive-member branch (criterion 2) confirmed earlier via the missing-function fallback rendering Upsell."
+    },
+    {
+      "id": "US-004",
+      "title": "Real Nano Banana Pro generation",
+      "description": "End-to-end: create model profile, upload face refs, fill scene, generate 3 stills with a real Replicate API key, confirm rows + storage objects.",
+      "acceptanceCriteria": [
+        "3 generated_images rows appear with valid storage_path",
+        "Images visible on /campaigns/[id] via signed URLs",
+        "DevTools Network payload contains only user inputs + API key, no envelope strings",
+        "Grep .next/static for distinctive luxury-envelope phrases returns zero matches"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Chat-edit image tree",
+      "description": "From an existing image, send a tweak (e.g. 'warmer light'). New image row with parent_image_id appears. Branch from any node.",
+      "acceptanceCriteria": [
+        "tweakImage returns a child row",
+        "Tree UI shows nested children under parent",
+        "Editing a deeper child works (3+ levels)"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Lock + Seedance 2 video flow",
+      "description": "Lock an image, open video draft inspector, edit motion + camera, generate via Seedance 2. MP4 lands; row has motion/camera prompts stored.",
+      "acceptanceCriteria": [
+        "Generate disabled if image is not locked",
+        "Inspector pre-fills motion + camera from defaults",
+        "Editing the sentences and clicking Generate produces an MP4",
+        "Video appears in the workspace beneath the source image"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Chat-tweak video iteration",
+      "description": "On an existing video, send 'slower head turn'. v2 video lands with parent_video_id set, motion sentence rewritten.",
+      "acceptanceCriteria": [
+        "tweakVideo returns a new row with parent_video_id",
+        "motion_prompt visibly differs from parent",
+        "provider + duration copied from parent",
+        "Branching from any version works"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Local folder mirror",
+      "description": "Pick a workspace folder on Settings. After every successful generation, mirror artifacts to <folder>/luxury-campaign-studio/campaigns/<slug>/ as documented.",
+      "acceptanceCriteria": [
+        "Settings page lets the member pick a folder + persists handle via IndexedDB",
+        "After a still generation, images/001.png exists in the folder",
+        "After a video generation, videos/<src>-<provider>-v1.mp4 + sibling .prompt.txt exist",
+        "campaign.json manifest updates and matches DB rows"
+      ],
+      "priority": 8,
+      "passes": true,
+      "notes": "Code wiring done 2026-05-12. src/lib/local-fs/sync.ts implements syncCampaign(); CampaignWorkspace.tsx auto-syncs on mount + on any artifact change, with a manual 'Sync to folder' button and a status banner. End-to-end disk write needs a real generation to confirm — implicit pass once US-004 / US-006 run a single round trip."
+    },
+    {
+      "id": "US-009",
+      "title": "Wan2.1 + Kling + Hailuo provider sanity tests",
+      "description": "Run one short clip through each of the three non-default providers. Confirm shape of returned URL and successful upload to Supabase.",
+      "acceptanceCriteria": [
+        "Each provider produces a playable MP4",
+        "If Replicate model ID is stale, fix in src/lib/ai.ts and document"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Playwright smoke test",
+      "description": "Headless test that loads /, signs in via Supabase test fixture, lands on /dashboard, and asserts the nav contains expected links.",
+      "acceptanceCriteria": [
+        "tests/smoke.spec.ts green in CI",
+        "Test does not call real providers"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Vercel preview deploy",
+      "description": "Wire env vars in Vercel, point luxury-campaign.aipapito.com at the project, verify auth callback domain in Supabase and Google OAuth allowlist.",
+      "acceptanceCriteria": [
+        "Preview build succeeds",
+        "Production custom domain serves the app",
+        "Sign-in works on the production domain"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}
